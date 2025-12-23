@@ -11,6 +11,7 @@ import Tasks from "./pages/Tasks";
 import Habits from "./pages/Habits";
 import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
+import StudyRoutine from "./pages/StudyRoutine";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -30,6 +31,7 @@ const App = () => (
             <Route path="/habits" element={<Habits />} />
             <Route path="/reports" element={<Reports />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/study" element={<StudyRoutine />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

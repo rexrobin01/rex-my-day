@@ -43,6 +43,18 @@ interface Habit {
   createdAt: string;
 }
 
+interface StudySession {
+  id: string;
+  subject: string;
+  startTime: string;
+  endTime: string;
+  days: string[];
+  alarmEnabled: boolean;
+  alarmTime: string;
+  notes?: string;
+  createdAt: string;
+}
+
 interface AppContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
@@ -66,6 +78,10 @@ interface AppContextType {
   updateHabit: (id: string, habit: Partial<Habit>) => void;
   deleteHabit: (id: string) => void;
   toggleHabitToday: (id: string) => void;
+  studySessions: StudySession[];
+  addStudySession: (session: Omit<StudySession, 'id' | 'createdAt'>) => void;
+  updateStudySession: (id: string, session: Partial<StudySession>) => void;
+  deleteStudySession: (id: string) => void;
   categories: string[];
   addCategory: (category: string) => void;
   t: (key: string) => string;
@@ -125,6 +141,24 @@ const translations: Record<Language, Record<string, string>> = {
     dark: 'Dark',
     english: 'English',
     bengali: 'বাংলা',
+    studyRoutine: 'Study Routine',
+    addSession: 'Add Session',
+    subject: 'Subject',
+    startTime: 'Start Time',
+    endTime: 'End Time',
+    alarm: 'Alarm',
+    alarmTime: 'Alarm Time',
+    selectDays: 'Select Days',
+    sunday: 'Sun',
+    monday: 'Mon',
+    tuesday: 'Tue',
+    wednesday: 'Wed',
+    thursday: 'Thu',
+    friday: 'Fri',
+    saturday: 'Sat',
+    todaySchedule: "Today's Schedule",
+    noSessionsToday: 'No study sessions today',
+    upcomingAlarm: 'Upcoming Alarm',
   },
   bn: {
     appName: 'REX',
@@ -179,6 +213,24 @@ const translations: Record<Language, Record<string, string>> = {
     dark: 'ডার্ক',
     english: 'English',
     bengali: 'বাংলা',
+    studyRoutine: 'পড়াশোনার রুটিন',
+    addSession: 'সেশন যোগ করুন',
+    subject: 'বিষয়',
+    startTime: 'শুরুর সময়',
+    endTime: 'শেষের সময়',
+    alarm: 'অ্যালার্ম',
+    alarmTime: 'অ্যালার্মের সময়',
+    selectDays: 'দিন নির্বাচন করুন',
+    sunday: 'রবি',
+    monday: 'সোম',
+    tuesday: 'মঙ্গল',
+    wednesday: 'বুধ',
+    thursday: 'বৃহঃ',
+    friday: 'শুক্র',
+    saturday: 'শনি',
+    todaySchedule: 'আজকের সময়সূচী',
+    noSessionsToday: 'আজ কোনো পড়াশোনার সেশন নেই',
+    upcomingAlarm: 'আসন্ন অ্যালার্ম',
   },
 };
 
@@ -193,6 +245,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [notes, setNotes] = useState<Note[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [habits, setHabits] = useState<Habit[]>([]);
+  const [studySessions, setStudySessions] = useState<StudySession[]>([]);
   const [categories, setCategories] = useState<string[]>(defaultCategories);
 
   useEffect(() => {
@@ -202,6 +255,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const savedNotes = localStorage.getItem('rex-notes');
     const savedTasks = localStorage.getItem('rex-tasks');
     const savedHabits = localStorage.getItem('rex-habits');
+    const savedStudySessions = localStorage.getItem('rex-study-sessions');
     const savedCategories = localStorage.getItem('rex-categories');
 
     if (savedLanguage) setLanguageState(savedLanguage);
@@ -213,6 +267,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     if (savedNotes) setNotes(JSON.parse(savedNotes));
     if (savedTasks) setTasks(JSON.parse(savedTasks));
     if (savedHabits) setHabits(JSON.parse(savedHabits));
+    if (savedStudySessions) setStudySessions(JSON.parse(savedStudySessions));
     if (savedCategories) setCategories(JSON.parse(savedCategories));
   }, []);
 
@@ -346,6 +401,25 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const addStudySession = (session: Omit<StudySession, 'id' | 'createdAt'>) => {
+    const newSession = { ...session, id: generateId(), createdAt: new Date().toISOString() };
+    const updated = [...studySessions, newSession];
+    setStudySessions(updated);
+    localStorage.setItem('rex-study-sessions', JSON.stringify(updated));
+  };
+
+  const updateStudySession = (id: string, session: Partial<StudySession>) => {
+    const updated = studySessions.map(s => s.id === id ? { ...s, ...session } : s);
+    setStudySessions(updated);
+    localStorage.setItem('rex-study-sessions', JSON.stringify(updated));
+  };
+
+  const deleteStudySession = (id: string) => {
+    const updated = studySessions.filter(s => s.id !== id);
+    setStudySessions(updated);
+    localStorage.setItem('rex-study-sessions', JSON.stringify(updated));
+  };
+
   const t = (key: string) => translations[language][key] || key;
 
   return (
@@ -373,6 +447,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         updateHabit,
         deleteHabit,
         toggleHabitToday,
+        studySessions,
+        addStudySession,
+        updateStudySession,
+        deleteStudySession,
         categories,
         addCategory,
         t,

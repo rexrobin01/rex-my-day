@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Home, Wallet, FileText, CheckSquare, Target, BarChart3 } from 'lucide-react';
+import { Home, Wallet, FileText, CheckSquare, Target, BookOpen } from 'lucide-react';
 import { useApp } from '@/contexts/AppContext';
 import { cn } from '@/lib/utils';
 
@@ -9,7 +9,7 @@ const navItems = [
   { path: '/notes', icon: FileText, labelKey: 'notes' },
   { path: '/tasks', icon: CheckSquare, labelKey: 'tasks' },
   { path: '/habits', icon: Target, labelKey: 'habits' },
-  { path: '/reports', icon: BarChart3, labelKey: 'reports' },
+  { path: '/study', icon: BookOpen, labelKey: 'studyRoutine' },
 ];
 
 export const BottomNav = () => {
